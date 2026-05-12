@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: classdiagram smoke test
+        uses: ./
+        with:
+          command: classdiagram
+          args: .github/fixtures/Sample.swift --output consoleOnly
+
+      - name: deps smoke test
+        uses: ./
+        with:
+          command: deps
+          args: .github/fixtures

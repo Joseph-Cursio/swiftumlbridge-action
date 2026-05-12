@@ -1,0 +1,55 @@
+name: swiftumlbridge
+description: 'Generate architectural UML diagrams from Swift source using SwiftUMLBridge.'
+author: 'Joseph Cursio'
+
+branding:
+  icon: 'layout'
+  color: 'orange'
+
+inputs:
+  version:
+    description: 'SwiftUMLBridge release tag to install (e.g. v1.0.0). Always pin in production workflows.'
+    default: 'v1.0.0'
+    required: false
+  command:
+    description: 'Bridge subcommand: classdiagram, sequence, activity, state, er, deps, or component.'
+    required: true
+  args:
+    description: 'Additional CLI arguments passed verbatim after the subcommand. Whitespace-split — arguments with embedded spaces are not preserved.'
+    default: ''
+    required: false
+  working-directory:
+    description: 'Directory to run swiftumlbridge in.'
+    default: '.'
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Verify macOS runner
+      shell: bash
+      run: |
+        if [[ "$(uname -s)" != "Darwin" ]]; then
+          echo "::error::swiftumlbridge-action requires a macOS runner (e.g. runs-on: macos-latest or macos-26)."
+          exit 1
+        fi
+
+    - name: Restore swiftumlbridge cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/swiftumlbridge/${{ inputs.version }}
+        key: swiftumlbridge-v1-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Install swiftumlbridge
+      shell: bash
+      env:
+        SWIFTUMLBRIDGE_VERSION: ${{ inputs.version }}
+      run: "${{ github.action_path }}/scripts/install.sh"
+
+    - name: Run swiftumlbridge
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SWIFTUMLBRIDGE_COMMAND: ${{ inputs.command }}
+        SWIFTUMLBRIDGE_ARGS: ${{ inputs.args }}
+      run: swiftumlbridge "${SWIFTUMLBRIDGE_COMMAND}" ${SWIFTUMLBRIDGE_ARGS}
