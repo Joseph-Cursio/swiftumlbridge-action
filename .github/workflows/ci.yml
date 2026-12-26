@@ -30,3 +30,18 @@ jobs:
         with:
           command: deps
           args: .github/fixtures
+
+      # Runs the installed copy, which the steps above put on PATH.
+      - name: SVG smoke test
+        run: |
+          # The executable can also load its bundle from the path it was built at. If that path
+          # still existed, this test would pass even with no bundle installed.
+          built_bundle="$(strings - "$(command -v swiftumlbridge)" | grep -m1 '^/.*/SwiftUMLBridge_SwiftUMLBridgeFramework\.bundle$' || true)"
+          if [[ -n "${built_bundle}" && -e "${built_bundle}" ]]; then
+            echo "::error::The build folder still exists, so this test can't check the installed bundle: ${built_bundle}"
+            exit 1
+          fi
+          svg="${RUNNER_TEMP}/diagram.svg"
+          swiftumlbridge classdiagram .github/fixtures/Sample.swift --format svg --output consoleOnly > "${svg}"
+          grep -q '<svg' "${svg}"
+          grep -q 'GreetingService' "${svg}"
