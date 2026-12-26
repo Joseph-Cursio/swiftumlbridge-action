@@ -17,7 +17,7 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.0
+      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.1
         with:
           command: classdiagram
           args: Sources --output consoleOnly
@@ -25,7 +25,7 @@ jobs:
 
 ### Class diagram as an SVG file
 
-SVG output needs an action release newer than `v0.1.0`, which didn't install the layout engine. The action puts `swiftumlbridge` on `$PATH`, so a step after it can save the diagram to a file:
+SVG output needs `v0.1.1` or later of this action; `v0.1.0` didn't install the layout engine. The action puts `swiftumlbridge` on `$PATH`, so a step after it can save the diagram to a file:
 
 ```yaml
       - run: swiftumlbridge classdiagram Sources --format svg --output consoleOnly > diagram.svg
@@ -34,7 +34,7 @@ SVG output needs an action release newer than `v0.1.0`, which didn't install the
 ### Sequence diagram from a specific entry point
 
 ```yaml
-      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.0
+      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.1
         with:
           command: sequence
           args: --entry MyService.start Sources --depth 3
@@ -43,7 +43,7 @@ SVG output needs an action release newer than `v0.1.0`, which didn't install the
 ### Module dependency graph, pinned to a specific Bridge release
 
 ```yaml
-      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.0
+      - uses: Joseph-Cursio/swiftumlbridge-action@v0.1.1
         with:
           version: v1.0.0
           command: deps
